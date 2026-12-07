@@ -10,7 +10,7 @@
 
 The SDK has a working initial integration shape: metrics middleware, optional NestJS logger forwarding, an authenticated OpenAPI endpoint, and an authenticated read-only Devtools snapshot proxy. The GigFlex integration has been manually exercised by the maintainer.
 
-**Release recommendation: HOLD public npm release.** The package README already describes the package as early development and not production-ready. The current repository does not yet provide automated behavioral/security coverage or a release pipeline.
+**Release recommendation: HOLD public npm release.** This branch adds an initial 13-case automated test suite and CI execution, but those tests have not yet been run and HTTP-level integration/failure-path coverage, package-artifact verification, and a release pipeline remain outstanding.
 
 ## Implementation update on this branch
 
@@ -46,7 +46,6 @@ These changes are authored but have **not yet been run**. CI results must be rev
 
 **Change in this branch**
 - Both registration modes now register the same controllers. Each controller enforces its feature flag and returns HTTP 503 when disabled.
-- The controllers currently return HTTP 503 when their corresponding feature flag is false.
 
 **Remaining verification**
 - The authored test checks that both dynamic modules expose the same controller list and that async factory options are normalized. It has not yet been executed.
