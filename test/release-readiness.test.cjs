@@ -105,6 +105,22 @@ test('OpenAPI endpoint rejects missing and incorrect Bearer tokens', () => {
   );
 });
 
+test('OpenAPI endpoint uses the shared module token even when a legacy override is present', () => {
+  const previous = process.env.NESTLENS_SWAGGER_TOKEN;
+  process.env.NESTLENS_SWAGGER_TOKEN = 'legacy-different-token';
+  try {
+    const service = new NestLensOpenApiService();
+    const document = { openapi: '3.0.0', paths: {} };
+    service.setDocument(document);
+    const controller = new NestLensOpenApiController({ ...baseOptions, swagger: true }, service);
+    assert.deepEqual(controller.getOpenApi('Bearer module-token'), document);
+    assert.throws(() => controller.getOpenApi('Bearer legacy-different-token'), (error) => statusOf(error) === 401);
+  } finally {
+    if (previous === undefined) delete process.env.NESTLENS_SWAGGER_TOKEN;
+    else process.env.NESTLENS_SWAGGER_TOKEN = previous;
+  }
+});
+
 test('OpenAPI endpoint returns the in-memory document for a valid Bearer token', () => {
   const service = new NestLensOpenApiService();
   const document = { openapi: '3.0.0', paths: { '/health': { get: {} } } };
@@ -160,6 +176,22 @@ test('snapshot endpoint rejects invalid tokens before making an upstream request
     assert.equal(called, false);
   } finally {
     global.fetch = originalFetch;
+  }
+});
+
+test('snapshot endpoint uses the shared module token even when a legacy override is present', async () => {
+  const previous = process.env.NESTLENS_DEVTOOLS_TOKEN;
+  process.env.NESTLENS_DEVTOOLS_TOKEN = 'legacy-different-token';
+  const originalFetch = global.fetch;
+  global.fetch = async () => new Response(JSON.stringify({ nodes: [], edges: [] }), { status: 200 });
+  try {
+    const controller = new DevtoolsSnapshotController({ ...baseOptions, architecture: true, devtoolsPort: 8000, requestTimeoutMs: 1000 });
+    assert.deepEqual(await controller.getSnapshot('Bearer module-token'), { nodes: [], edges: [] });
+    await assert.rejects(controller.getSnapshot('Bearer legacy-different-token'), (error) => statusOf(error) === 401);
+  } finally {
+    global.fetch = originalFetch;
+    if (previous === undefined) delete process.env.NESTLENS_DEVTOOLS_TOKEN;
+    else process.env.NESTLENS_DEVTOOLS_TOKEN = previous;
   }
 });
 
