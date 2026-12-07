@@ -54,6 +54,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepare": "npm run build",
     "prepack": "npm run build"
   }
 }
