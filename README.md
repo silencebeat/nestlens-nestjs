@@ -63,6 +63,7 @@ import { NestLensModule } from '@nestlens/nestjs';
         metrics: config.get<string>('NESTLENS_METRICS_ENABLED') !== 'false',
         logs: config.get<string>('NESTLENS_LOGS_ENABLED') !== 'false',
         architecture: config.get<string>('NESTLENS_ARCHITECTURE_ENABLED') === 'true',
+        swagger: config.get<string>('NESTLENS_SWAGGER_ENABLED') === 'true',
       }),
     }),
   ],
