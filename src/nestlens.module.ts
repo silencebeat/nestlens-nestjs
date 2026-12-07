@@ -25,10 +25,9 @@ export class NestLensModule implements NestModule {
     const normalized = normalizeOptions(options);
     return createDynamicModule({
       providers: [{ provide: NESTLENS_MODULE_OPTIONS, useValue: normalized }],
-      controllers: [
-        ...(normalized.architecture ? [DevtoolsSnapshotController] : []),
-        ...(normalized.swagger ? [NestLensOpenApiController] : []),
-      ],
+      // Both optional routes are registered in sync and async modes. Each
+      // controller enforces its feature flag and returns 503 while disabled.
+      controllers: [DevtoolsSnapshotController, NestLensOpenApiController],
     });
   }
 
