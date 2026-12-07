@@ -1,4 +1,4 @@
-# @nestlens/nestjs
+# nestlens-nestjs
 
 NestLens integration for NestJS applications: aggregated HTTP metrics, NestJS Logger forwarding, and an optional authenticated read-only architecture snapshot proxy.
 
@@ -24,7 +24,7 @@ NestLens integration for NestJS applications: aggregated HTTP metrics, NestJS Lo
 After the package is published:
 
 ```bash
-npm install @nestlens/nestjs
+npm install nestlens-nestjs
 ```
 
 Until then, clone this repository and build it locally.
@@ -48,7 +48,7 @@ Use `forRootAsync()` when configuration comes from `@nestjs/config` or another i
 ```typescript
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { NestLensModule } from '@nestlens/nestjs';
+import { NestLensModule } from 'nestlens-nestjs';
 
 @Module({
   imports: [
@@ -109,7 +109,7 @@ Then, in `main.ts`, register the document after creating the Nest application:
 ```typescript
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { NestLensOpenApiService } from '@nestlens/nestjs';
+import { NestLensOpenApiService } from 'nestlens-nestjs';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
