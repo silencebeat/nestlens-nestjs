@@ -1,5 +1,5 @@
 {
-  "name": "@nestlens/nestjs",
+  "name": "nestlens-nestjs",
   "version": "0.1.0",
   "description": "Metrics, logging, and secure NestJS Devtools snapshot integration for NestJS applications.",
   "license": "MIT",
