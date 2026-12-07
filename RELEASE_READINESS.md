@@ -4,7 +4,7 @@
 **Audited ref:** `main`  
 **Audit branch:** `chore/release-readiness-audit`  
 **Package version:** `0.1.0`  
-**Audit type:** Static source/configuration review. No local install, build, runtime test, or security test was executed as part of this audit.
+**Audit type:** Static source review plus authored Node.js test suite. The test suite has not been executed in this environment; no runtime integration test, npm pack, dependency scan, or penetration test was performed.
 
 ## Executive summary
 
@@ -12,51 +12,53 @@ The SDK has a working initial integration shape: metrics middleware, optional Ne
 
 **Release recommendation: HOLD public npm release.** The package README already describes the package as early development and not production-ready. The current repository does not yet provide automated behavioral/security coverage or a release pipeline.
 
+## Implementation update on this branch
+
+- Added a Node.js built-in test suite covering sync/async module registration consistency, async factory injection, option validation, OpenAPI and snapshot Bearer authentication, disabled-feature behavior, metrics route normalization/aggregation, and basic logger redaction.
+- Added `npm test` and included it in CI.
+- Made `forRoot()` and `forRootAsync()` register the same optional controllers. The controllers enforce feature flags and return HTTP 503 while disabled.
+- Rejected endpoint URLs containing embedded credentials, query parameters, or fragments.
+- Updated README instructions for running the test suite and clarified disabled-route behavior.
+
+These changes are authored but have **not yet been run**. CI results must be reviewed before treating the findings as verified fixes.
+
 ## Findings
 
-### P1 — No automated tests for security-sensitive and runtime behavior
+### P1 — Automated test coverage is still incomplete and unverified
 
 **Evidence**
-- No test files or test script are present in `package.json`.
-- CI only runs `npm run typecheck` and `npm run build`.
+- This branch adds `test/release-readiness.test.cjs` and an `npm test` script; neither has been executed in this environment.
+- The suite currently tests selected module/controller/middleware behaviors, but does not boot a real NestJS HTTP application.
 
 **Risk**
 - Token authorization, feature flags, middleware behavior, logger redaction, batching, shutdown flush, and upstream failures can regress without detection.
 - A successful manual GigFlex test does not cover invalid credentials, disabled features, timeouts, or malformed configuration.
 
 **Required before release**
-- Add unit tests for option validation, OpenAPI token authentication, snapshot token authentication, feature flags, metrics route normalization, and logger redaction.
-- Add integration tests using a minimal NestJS application for `forRoot` and `forRootAsync`.
-- Test HTTP 401/503/502 behavior and ensure protected endpoints never return documents/snapshots without valid Bearer tokens.
+- Run the new suite in CI and fix any failures.
+- Add HTTP-level integration tests using a minimal NestJS application for `forRoot` and `forRootAsync`.
+- Add coverage for 502 upstream errors, timeouts, dashboard delivery failures, graceful shutdown, and ensuring telemetry failures never block application requests.
 
-### P1 — `forRootAsync()` registers both optional controllers unconditionally
+### P1 — `forRootAsync()` optional controller registration (addressed in this branch)
 
-**Evidence**
-- `src/nestlens.module.ts`: `forRoot()` conditionally includes controllers based on normalized `architecture` and `swagger`.
-- `forRootAsync()` always includes both `DevtoolsSnapshotController` and `NestLensOpenApiController`.
+**Original issue**
+- `forRoot()` conditionally included controllers while `forRootAsync()` always included both `DevtoolsSnapshotController` and `NestLensOpenApiController`.
+
+**Change in this branch**
+- Both registration modes now register the same controllers. Each controller enforces its feature flag and returns HTTP 503 when disabled.
 - The controllers currently return HTTP 503 when their corresponding feature flag is false.
 
-**Risk**
-- Async and sync registration have different route-registration behavior.
-- Disabled features still appear as registered routes under `forRootAsync()`, which is surprising and can confuse route discovery/security reviews.
+**Remaining verification**
+- The authored test checks that both dynamic modules expose the same controller list and that async factory options are normalized. It has not yet been executed.
+- Confirm the behavior in an actual NestJS HTTP application before release.
 
-**Required before release**
-- Make sync/async registration semantics explicit and consistent. If Nest's dynamic-module lifecycle prevents conditionally adding controllers after an async factory resolves, document that routes remain registered but return 503, or redesign registration so disabled endpoints are not mounted.
-- Add tests for both registration modes and each feature-flag combination.
-
-### P2 — Endpoint URL validation is incomplete
+### P2 — Endpoint URL validation (addressed in this branch)
 
 **Evidence**
-- `normalizeOptions()` validates that the endpoint is an absolute URL and enforces HTTPS except loopback HTTP.
-- It does not reject URL username/password, query parameters, or fragments.
+- `normalizeOptions()` now rejects URL username/password, query parameters, and fragments in addition to enforcing HTTPS except loopback HTTP.
 
-**Risk**
-- Misconfigured credentials or query strings can be embedded in the configured base URL and reused in telemetry requests.
-- This increases the chance of secrets being retained in configuration, logs, or diagnostics.
-
-**Required before release**
-- Reject endpoint URLs containing username/password, query, or fragment components.
-- Add tests for valid HTTPS, loopback HTTP, remote HTTP rejection, and each rejected URL component.
+**Remaining verification**
+- Tests for the rejected URL components and loopback/remote HTTP behavior have been authored but not executed.
 
 ### P2 — Telemetry delivery is best-effort and drops failed batches
 
@@ -120,10 +122,10 @@ The SDK has a working initial integration shape: metrics middleware, optional Ne
 
 Do not publish a stable release until all of the following are true:
 
-- [ ] Unit tests cover option validation, auth, feature flags, redaction, and route normalization.
-- [ ] Integration tests cover Express NestJS applications with both `forRoot()` and `forRootAsync()`.
-- [ ] Failure-path tests cover dashboard unavailable, timeout, 401/403, and graceful shutdown.
-- [ ] CI runs tests, typecheck, build, and package-artifact verification.
+- [ ] New unit tests pass in CI and cover option validation, auth, feature flags, redaction, and route normalization.
+- [ ] HTTP integration tests cover Express NestJS applications with both `forRoot()` and `forRootAsync()`.
+- [ ] Failure-path tests cover dashboard unavailable, timeout, 401/403/502, and graceful shutdown.
+- [ ] CI passes tests, typecheck, build, and package-artifact verification.
 - [ ] Supported Node.js/NestJS matrix is explicit and tested.
 - [ ] README examples are exercised against the released package artifact.
 - [ ] License and package ownership are confirmed.
