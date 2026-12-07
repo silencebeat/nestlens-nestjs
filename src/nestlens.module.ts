@@ -16,6 +16,8 @@ import {
 import { NestLensMetricsMiddleware } from './metrics/nestlens-metrics.middleware';
 import { NestLensLogger } from './logger/nestlens.logger';
 import { DevtoolsSnapshotController } from './devtools/devtools-snapshot.controller';
+import { NestLensOpenApiController } from './swagger/nestlens-openapi.controller';
+import { NestLensOpenApiService } from './swagger/nestlens-openapi.service';
 
 @Module({})
 export class NestLensModule implements NestModule {
@@ -23,7 +25,10 @@ export class NestLensModule implements NestModule {
     const normalized = normalizeOptions(options);
     return createDynamicModule({
       providers: [{ provide: NESTLENS_MODULE_OPTIONS, useValue: normalized }],
-      controllers: normalized.architecture ? [DevtoolsSnapshotController] : [],
+      controllers: [
+        ...(normalized.architecture ? [DevtoolsSnapshotController] : []),
+        ...(normalized.swagger ? [NestLensOpenApiController] : []),
+      ],
     });
   }
 
@@ -43,7 +48,7 @@ export class NestLensModule implements NestModule {
   static forRootAsync(options: NestLensModuleAsyncOptions): DynamicModule {
     return createDynamicModule({
       imports: options.imports ?? [],
-      controllers: [DevtoolsSnapshotController],
+      controllers: [DevtoolsSnapshotController, NestLensOpenApiController],
       providers: [{
         provide: NESTLENS_MODULE_OPTIONS,
         useFactory: async (...dependencies: unknown[]) =>
@@ -73,8 +78,9 @@ function createDynamicModule(config: {
       ...config.providers,
       NestLensMetricsMiddleware,
       NestLensLogger,
+      NestLensOpenApiService,
     ],
-    exports: [NestLensMetricsMiddleware, NestLensLogger],
+    exports: [NestLensMetricsMiddleware, NestLensLogger, NestLensOpenApiService],
   };
 }
 
@@ -118,6 +124,7 @@ function normalizeOptions(options: NestLensOptions): NestLensModuleOptions {
     metrics: options.metrics ?? true,
     logs: options.logs ?? true,
     architecture: options.architecture ?? false,
+    swagger: options.swagger ?? false,
     flushIntervalMs,
     requestTimeoutMs,
     devtoolsPort,
