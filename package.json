@@ -1,15 +1,24 @@
 {
   "name": "@nestlens/nestjs",
   "version": "0.1.0",
-  "description": "NestLens integration for NestJS applications",
+  "description": "Metrics, logging, and secure NestJS Devtools snapshot integration for NestJS applications.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/silencebeat/nestlens-nestjs.git"
   },
   "homepage": "https://github.com/silencebeat/nestlens-nestjs#readme",
-  "bugs": { "url": "https://github.com/silencebeat/nestlens-nestjs/issues" },
-  "keywords": ["nestjs", "observability", "metrics", "logging", "devtools", "nestlens"],
+  "bugs": {
+    "url": "https://github.com/silencebeat/nestlens-nestjs/issues"
+  },
+  "keywords": [
+    "nestjs",
+    "observability",
+    "metrics",
+    "logging",
+    "devtools",
+    "nestlens"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -19,11 +28,17 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist", "README.md", "LICENSE"],
-  "engines": { "node": ">=20" },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "peerDependencies": {
-    "@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.0",
-    "@nestjs/core": "^10.0.0 || ^11.0.0 || ^12.0.0",
+    "@nestjs/common": "^11.0.0 || ^12.0.0",
+    "@nestjs/core": "^11.0.0 || ^12.0.0",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.0.0"
   },
@@ -33,7 +48,8 @@
     "@types/node": "^22.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "@types/express": "^5.0.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
