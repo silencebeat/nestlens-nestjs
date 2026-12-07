@@ -2,7 +2,6 @@
 
 NestLens integration for NestJS applications: aggregated HTTP metrics, NestJS Logger forwarding, and an optional authenticated read-only architecture snapshot proxy.
 
-> **Early development (0.1.0).** This package is not published to npm and is not production-ready. Validate it against a real NestJS application and complete the security review before releasing.
 
 ## Features
 
@@ -20,8 +19,6 @@ NestLens integration for NestJS applications: aggregated HTTP metrics, NestJS Lo
 - For architecture snapshots, NestJS Devtools must be installed and enabled separately.
 
 ## Installation
-
-After the package is published:
 
 ```bash
 npm install nestlens-nestjs
