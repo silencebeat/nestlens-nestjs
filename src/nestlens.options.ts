@@ -1,3 +1,5 @@
+import type { DynamicModule } from '@nestjs/common';
+
 export const NESTLENS_MODULE_OPTIONS = Symbol('NESTLENS_MODULE_OPTIONS');
 
 export interface NestLensOptions {
@@ -14,6 +16,16 @@ export interface NestLensOptions {
   requestTimeoutMs?: number;
   devtoolsPort?: number;
   devtoolsOrigin?: string;
+}
+
+/**
+ * Async registration options. Use this to inject ConfigService or any other
+ * application provider without adding @nestjs/config as a package dependency.
+ */
+export interface NestLensModuleAsyncOptions {
+  imports?: DynamicModule['imports'];
+  inject?: Array<string | symbol | Function>;
+  useFactory: (...dependencies: any[]) => NestLensOptions | Promise<NestLensOptions>;
 }
 
 export interface NestLensModuleOptions {
