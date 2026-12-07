@@ -95,6 +95,10 @@ function normalizeOptions(options: NestLensOptions): NestLensModuleOptions {
     throw new Error('NestLens endpoint must be a valid absolute URL.');
   }
 
+  if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+    throw new Error('NestLens endpoint cannot contain credentials, query parameters, or fragments.');
+  }
+
   const isLoopback = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(endpoint.hostname);
   if (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && isLoopback)) {
     throw new Error('NestLens endpoint must use HTTPS. HTTP is allowed only for loopback development URLs.');
