@@ -134,10 +134,10 @@ NestLens exposes the in-memory document at:
 
 ```http
 GET /nestlens/openapi
-Authorization: Bearer <NESTLENS_SWAGGER_TOKEN>
+Authorization: Bearer <NESTLENS_TOKEN>
 ```
 
-Set `NESTLENS_SWAGGER_TOKEN` to a dedicated random secret. If it is not set, the module ingestion token is used. Configure your dashboard's OpenAPI URL to this endpoint and configure Bearer-token forwarding for that target. Do not make the OpenAPI proxy public without authentication.
+The endpoint uses the same `NESTLENS_TOKEN` configured for telemetry ingestion. No separate Swagger token is required. Configure your dashboard's OpenAPI URL to this endpoint and configure Bearer-token forwarding for that target. Do not make the OpenAPI proxy public without authentication.
 
 This approach avoids an internal HTTP call back into the application and does not require NestLens to know the Swagger JSON path or the app's listening port. The OpenAPI document is served from memory. If Swagger is disabled, do not set `swagger: true` or register the document.
 
@@ -164,7 +164,7 @@ Authorization: Bearer <token>
 
 The proxy only forwards to `127.0.0.1:<devtoolsPort>/inspector/graph/snapshot`. It does not accept arbitrary URLs or paths and does not expose the Devtools interaction endpoint. The Devtools introspection port must remain private and must not be exposed through public ingress.
 
-For stronger isolation, configure a dedicated `NESTLENS_DEVTOOLS_TOKEN` secret in the application environment. When this variable is absent, the module token is used for the snapshot route.
+The snapshot endpoint uses the same `NESTLENS_TOKEN` configured for telemetry ingestion. No separate Devtools token is required.
 
 ## Options
 
