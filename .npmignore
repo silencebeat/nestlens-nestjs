@@ -1,0 +1,6 @@
+src/
+test/
+examples/
+.github/
+tsconfig*.json
+*.log
