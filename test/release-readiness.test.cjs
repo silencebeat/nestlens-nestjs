@@ -6,10 +6,10 @@ const {
   NestLensModule,
   NESTLENS_MODULE_OPTIONS,
   NestLensOpenApiService,
-  NestLensOpenApiController,
   DevtoolsSnapshotController,
   NestLensMetricsMiddleware,
 } = require('../dist');
+const { NestLensOpenApiController } = require('../dist/swagger/nestlens-openapi.controller');
 
 const baseOptions = {
   endpoint: 'https://nestlens.example.test',
