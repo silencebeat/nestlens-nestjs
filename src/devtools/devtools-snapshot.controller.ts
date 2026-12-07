@@ -26,7 +26,7 @@ export class DevtoolsSnapshotController {
       throw new ServiceUnavailableException('NestLens architecture integration is disabled.');
     }
 
-    const expectedToken = process.env.NESTLENS_DEVTOOLS_TOKEN || this.options.token;
+    const expectedToken = this.options.token;
     const suppliedToken = authorization?.startsWith('Bearer ')
       ? authorization.slice(7).trim() : '';
     const expected = Buffer.from(expectedToken);
