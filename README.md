@@ -195,9 +195,10 @@ Logs contain the message, timestamp, severity, context, and an optional stack tr
 npm install
 npm run typecheck
 npm run build
+npm test
 ```
 
-The CI workflow runs type checking and build validation. Automated behavior/security tests are still required before a stable release.
+The test command builds the package and runs the Node.js built-in test suite. CI runs type checking, build validation, and tests.
 
 ## License
 
