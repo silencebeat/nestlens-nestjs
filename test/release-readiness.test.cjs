@@ -268,9 +268,11 @@ test('logger redacts common credential assignments before buffering', async () =
   });
 
   const originalLog = console.log;
+  const originalFetch = global.fetch;
   console.log = () => {};
+  global.fetch = async () => new Response(null, { status: 204 });
   try {
-    logger.log('request failed token=top-secret password="private-value"');
+    logger.log('request failed token=top-secret password=private-value');
     assert.equal(
       logger.buffer[0].message,
       'request failed token=[REDACTED] password=[REDACTED]',
@@ -278,5 +280,6 @@ test('logger redacts common credential assignments before buffering', async () =
   } finally {
     console.log = originalLog;
     await logger.onModuleDestroy();
+    global.fetch = originalFetch;
   }
 });
