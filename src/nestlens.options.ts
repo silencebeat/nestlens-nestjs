@@ -16,6 +16,8 @@ export interface NestLensOptions {
   requestTimeoutMs?: number;
   devtoolsPort?: number;
   devtoolsOrigin?: string;
+  /** Expose the in-memory OpenAPI document through an authenticated NestLens endpoint. */
+  swagger?: boolean;
 }
 
 /**
@@ -39,4 +41,5 @@ export interface NestLensModuleOptions {
   requestTimeoutMs: number;
   devtoolsPort: number;
   devtoolsOrigin: string;
+  swagger: boolean;
 }
