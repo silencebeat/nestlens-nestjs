@@ -93,6 +93,53 @@ app.useLogger(app.get(NestLensLogger));
 
 The logger continues writing to stdout/stderr and forwards NestJS Logger calls in batches. It does not capture arbitrary `console.log` calls or third-party library output.
 
+## Swagger / OpenAPI integration (opt-in)
+
+The SDK does not install or depend on `@nestjs/swagger`. Keep Swagger in the application and register the generated document with NestLens.
+
+Enable the feature in `forRootAsync()`:
+
+```typescript
+swagger: true,
+```
+
+Then, in `main.ts`, register the document after creating the Nest application:
+
+```typescript
+import { NestFactory } from '@nestjs/core';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { NestLensOpenApiService } from '@nestlens/nestjs';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('My API')
+    .setVersion('1.0')
+    .build();
+
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api', app, document);
+
+  app.get(NestLensOpenApiService).setDocument(document);
+
+  await app.listen(process.env.PORT ?? 3000);
+}
+bootstrap();
+```
+
+NestLens exposes the in-memory document at:
+
+```http
+GET /nestlens/openapi
+Authorization: Bearer <NESTLENS_SWAGGER_TOKEN>
+```
+
+Set `NESTLENS_SWAGGER_TOKEN` to a dedicated random secret. If it is not set, the module ingestion token is used. Configure your dashboard's OpenAPI URL to this endpoint and configure Bearer-token forwarding for that target. Do not make the OpenAPI proxy public without authentication.
+
+This approach avoids an internal HTTP call back into the application and does not require NestLens to know the Swagger JSON path or the app's listening port. The OpenAPI document is served from memory. If Swagger is disabled, do not set `swagger: true` or register the document.
+
 ## Architecture snapshot (opt-in)
 
 Install and configure NestJS Devtools separately following its official documentation. Enable the snapshot proxy:
@@ -127,7 +174,7 @@ For stronger isolation, configure a dedicated `NESTLENS_DEVTOOLS_TOKEN` secret i
 | `targetId` | required | Target ID configured in NestLens |
 | `metrics` | `true` | Enable HTTP metrics collection |
 | `logs` | `true` | Enable NestJS log forwarding |
-| `architecture` | `false` | Register the authenticated snapshot proxy |
+| `architecture` | `false` | Register the authenticated snapshot proxy |\n| `swagger` | `false` | Register the authenticated OpenAPI document endpoint |
 | `flushIntervalMs` | `10000` | Metrics batch interval |
 | `requestTimeoutMs` | `5000` | HTTP delivery and snapshot timeout |
 | `devtoolsPort` | `8000` | Local NestJS Devtools port |
