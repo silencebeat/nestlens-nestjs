@@ -18,6 +18,7 @@ The SDK has a working initial integration shape: metrics middleware, optional Ne
 - Added `npm test` and included it in CI.
 - Made `forRoot()` and `forRootAsync()` register the same optional controllers. The controllers enforce feature flags and return HTTP 503 while disabled.
 - Rejected endpoint URLs containing embedded credentials, query parameters, or fragments.
+- Standardized authentication across telemetry, OpenAPI, and architecture snapshot endpoints on the single `token` option (`NESTLENS_TOKEN` in the documented environment configuration). Legacy per-feature environment overrides are ignored.
 - Updated README instructions for running the test suite and clarified disabled-route behavior.
 
 These changes are authored but have **not yet been run**. CI results must be reviewed before treating the findings as verified fixes.
