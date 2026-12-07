@@ -238,3 +238,45 @@ test('metrics middleware normalizes identifier path segments and flushes aggrega
     global.fetch = originalFetch;
   }
 });
+
+
+test('snapshot endpoint returns 503 when the architecture feature is disabled', async () => {
+  const controller = new DevtoolsSnapshotController({
+    ...baseOptions,
+    architecture: false,
+    devtoolsPort: 8000,
+    requestTimeoutMs: 1000,
+  });
+  await assert.rejects(
+    controller.getSnapshot('Bearer module-token'),
+    (error) => statusOf(error) === 503,
+  );
+});
+
+test('logger redacts common credential assignments before buffering', async () => {
+  const { NestLensLogger } = require('../dist');
+  const logger = new NestLensLogger({
+    ...baseOptions,
+    metrics: false,
+    logs: true,
+    architecture: false,
+    swagger: false,
+    flushIntervalMs: 60_000,
+    requestTimeoutMs: 1000,
+    devtoolsPort: 8000,
+    devtoolsOrigin: 'https://devtools.nestjs.com',
+  });
+
+  const originalLog = console.log;
+  console.log = () => {};
+  try {
+    logger.log('request failed token=top-secret password="private-value"');
+    assert.equal(
+      logger.buffer[0].message,
+      'request failed token=[REDACTED] password=[REDACTED]',
+    );
+  } finally {
+    console.log = originalLog;
+    await logger.onModuleDestroy();
+  }
+});
