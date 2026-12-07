@@ -10,7 +10,7 @@
 
 The SDK has a working initial integration shape: metrics middleware, optional NestJS logger forwarding, an authenticated OpenAPI endpoint, and an authenticated read-only Devtools snapshot proxy. The GigFlex integration has been manually exercised by the maintainer.
 
-**Release recommendation: HOLD public npm release.** This branch adds an initial 13-case automated test suite and CI execution, but those tests have not yet been run and HTTP-level integration/failure-path coverage, package-artifact verification, and a release pipeline remain outstanding.
+**Release recommendation: HOLD public npm release.** This branch adds an initial 15-case automated test suite and CI execution, but those tests have not yet been run and HTTP-level integration/failure-path coverage, package-artifact verification, and a release pipeline remain outstanding.
 
 ## Implementation update on this branch
 
