@@ -24,7 +24,7 @@ export class NestLensOpenApiController {
       throw new ServiceUnavailableException('NestLens Swagger integration is disabled.');
     }
 
-    const expectedToken = process.env.NESTLENS_SWAGGER_TOKEN || this.options.token;
+    const expectedToken = this.options.token;
     const suppliedToken = authorization?.startsWith('Bearer ')
       ? authorization.slice(7).trim() : '';
     const expected = Buffer.from(expectedToken);

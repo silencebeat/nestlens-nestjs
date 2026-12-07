@@ -25,10 +25,9 @@ export class NestLensModule implements NestModule {
     const normalized = normalizeOptions(options);
     return createDynamicModule({
       providers: [{ provide: NESTLENS_MODULE_OPTIONS, useValue: normalized }],
-      controllers: [
-        ...(normalized.architecture ? [DevtoolsSnapshotController] : []),
-        ...(normalized.swagger ? [NestLensOpenApiController] : []),
-      ],
+      // Both optional routes are registered in sync and async modes. Each
+      // controller enforces its feature flag and returns 503 while disabled.
+      controllers: [DevtoolsSnapshotController, NestLensOpenApiController],
     });
   }
 
@@ -94,6 +93,10 @@ function normalizeOptions(options: NestLensOptions): NestLensModuleOptions {
     endpoint = new URL(options.endpoint);
   } catch {
     throw new Error('NestLens endpoint must be a valid absolute URL.');
+  }
+
+  if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+    throw new Error('NestLens endpoint cannot contain credentials, query parameters, or fragments.');
   }
 
   const isLoopback = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(endpoint.hostname);
