@@ -5,7 +5,12 @@ import {
   NestModule,
   RequestMethod,
 } from '@nestjs/common';
-import { NESTLENS_MODULE_OPTIONS, type NestLensModuleOptions, type NestLensOptions } from './nestlens.options';
+import {
+  NESTLENS_MODULE_OPTIONS,
+  type NestLensModuleAsyncOptions,
+  type NestLensModuleOptions,
+  type NestLensOptions,
+} from './nestlens.options';
 import { NestLensMetricsMiddleware } from './metrics/nestlens-metrics.middleware';
 import { NestLensLogger } from './logger/nestlens.logger';
 import { DevtoolsSnapshotController } from './devtools/devtools-snapshot.controller';
@@ -14,18 +19,36 @@ import { DevtoolsSnapshotController } from './devtools/devtools-snapshot.control
 export class NestLensModule implements NestModule {
   static forRoot(options: NestLensOptions): DynamicModule {
     const normalized = normalizeOptions(options);
-
-    return {
-      module: NestLensModule,
-      global: true,
+    return createDynamicModule({
+      providers: [{ provide: NESTLENS_MODULE_OPTIONS, useValue: normalized }],
       controllers: normalized.architecture ? [DevtoolsSnapshotController] : [],
-      providers: [
-        { provide: NESTLENS_MODULE_OPTIONS, useValue: normalized },
-        NestLensMetricsMiddleware,
-        NestLensLogger,
-      ],
-      exports: [NestLensMetricsMiddleware, NestLensLogger],
-    };
+    });
+  }
+
+  /**
+   * Register NestLens asynchronously, for example with ConfigService.
+   *
+   * NestLensModule.forRootAsync({
+   *   imports: [ConfigModule],
+   *   inject: [ConfigService],
+   *   useFactory: (config: ConfigService) => ({
+   *     endpoint: config.getOrThrow<string>('NESTLENS_URL'),
+   *     token: config.getOrThrow<string>('NESTLENS_TOKEN'),
+   *     targetId: config.getOrThrow<string>('NESTLENS_TARGET_ID'),
+   *   }),
+   * })
+   */
+  static forRootAsync(options: NestLensModuleAsyncOptions): DynamicModule {
+    return createDynamicModule({
+      imports: options.imports ?? [],
+      controllers: [DevtoolsSnapshotController],
+      providers: [{
+        provide: NESTLENS_MODULE_OPTIONS,
+        useFactory: async (...dependencies: unknown[]) =>
+          normalizeOptions(await options.useFactory(...dependencies)),
+        inject: options.inject ?? [],
+      }],
+    });
   }
 
   configure(consumer: MiddlewareConsumer): void {
@@ -34,9 +57,28 @@ export class NestLensModule implements NestModule {
   }
 }
 
+function createDynamicModule(config: {
+  imports?: DynamicModule['imports'];
+  controllers: Function[];
+  providers: Array<Record<string, unknown>>;
+}): DynamicModule {
+  return {
+    module: NestLensModule,
+    global: true,
+    imports: config.imports,
+    controllers: config.controllers,
+    providers: [
+      ...config.providers,
+      NestLensMetricsMiddleware,
+      NestLensLogger,
+    ],
+    exports: [NestLensMetricsMiddleware, NestLensLogger],
+  };
+}
+
 function normalizeOptions(options: NestLensOptions): NestLensModuleOptions {
   if (!options || typeof options !== 'object') {
-    throw new Error('NestLensModule.forRoot requires an options object.');
+    throw new Error('NestLensModule registration requires an options object.');
   }
 
   let endpoint: URL;
