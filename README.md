@@ -31,26 +31,46 @@ Until then, clone this repository and build it locally.
 
 ## Quick start
 
-Register the module once in your root application module:
+Register the module once in your root application module. For static values, use `forRoot()`:
+
+```typescript
+NestLensModule.forRoot({
+  endpoint: 'https://nestlens.example.com',
+  token: 'your-server-side-token',
+  targetId: 'my-api',
+});
+```
+
+### Using ConfigService
+
+Use `forRootAsync()` when configuration comes from `@nestjs/config` or another injected provider. NestLens does not require `@nestjs/config` as a dependency; it uses Nest's standard dependency injection:
 
 ```typescript
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { NestLensModule } from '@nestlens/nestjs';
 
 @Module({
   imports: [
-    NestLensModule.forRoot({
-      endpoint: process.env.NESTLENS_URL!,
-      token: process.env.NESTLENS_TOKEN!,
-      targetId: process.env.NESTLENS_TARGET_ID!,
-      metrics: true,
-      logs: true,
-      architecture: false,
+    ConfigModule.forRoot({ isGlobal: true }),
+    NestLensModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        endpoint: config.getOrThrow<string>('NESTLENS_URL'),
+        token: config.getOrThrow<string>('NESTLENS_TOKEN'),
+        targetId: config.getOrThrow<string>('NESTLENS_TARGET_ID'),
+        metrics: config.get<boolean>('NESTLENS_METRICS_ENABLED', true),
+        logs: config.get<boolean>('NESTLENS_LOGS_ENABLED', true),
+        architecture: config.get<boolean>('NESTLENS_ARCHITECTURE_ENABLED', false),
+      }),
     }),
   ],
 })
 export class AppModule {}
 ```
+
+The factory can be asynchronous and can inject any Nest provider through the `inject` array.
 
 Server-side environment variables:
 
