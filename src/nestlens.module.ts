@@ -4,6 +4,8 @@ import {
   Module,
   NestModule,
   RequestMethod,
+  type Provider,
+  type Type,
 } from '@nestjs/common';
 import {
   NESTLENS_MODULE_OPTIONS,
@@ -59,8 +61,8 @@ export class NestLensModule implements NestModule {
 
 function createDynamicModule(config: {
   imports?: DynamicModule['imports'];
-  controllers: Function[];
-  providers: Array<Record<string, unknown>>;
+  controllers: Type<unknown>[];
+  providers: Provider[];
 }): DynamicModule {
   return {
     module: NestLensModule,
