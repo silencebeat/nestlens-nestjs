@@ -14,7 +14,7 @@ NestLens integration for NestJS applications: aggregated HTTP metrics, NestJS Lo
 ## Requirements
 
 - Node.js 20 or newer.
-- NestJS 11 or 12.
+- NestJS 12.
 - Express adapter (Fastify is not supported by the current middleware).
 - A NestLens dashboard with metrics/log ingestion endpoints configured.
 - For architecture snapshots, NestJS Devtools must be installed and enabled separately.
